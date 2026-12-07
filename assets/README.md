@@ -6,7 +6,7 @@ one theme: `studio`, the default look of
 theme and the same pipeline as
 [Paldom/data-discovery-skills](https://github.com/Paldom/data-discovery-skills),
 so the two READMEs read as one set.
-Change the source, then re-render; never edit a GIF or PNG by hand.
+Change the source, then re-render; never edit the GIF by hand.
 
 The page follows `readme-author` from
 [Paldom/github-skills](https://github.com/Paldom/github-skills): text first. A
@@ -52,6 +52,9 @@ Lint the Mermaid block after changing it:
 ```bash
 python3 "$DIAGRAMS/diagram-review/scripts/mermaid_lint.py" README.md
 ```
+
+Its one warning, a missing `config:` block, is expected: `readme-author` keeps pinned
+colours out of a README so the diagram follows GitHub's light or dark theme.
 
 ## Other formats from the same sources
 

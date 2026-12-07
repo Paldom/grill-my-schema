@@ -12,16 +12,16 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/Paldom/grill-my-schema)](https://skills.sh/Paldom/grill-my-schema)
 
-> 📝 **Your plan** → 🔥 **`grill-my-schema`: one round of hard questions** → 🗄️ **the schema you write** → 🧾 **`serving-schema-review`: findings and a verdict**
+> 📝 **Your plan** → 🔥 **`grill-my-schema`: hard questions** → 🧾 **`serving-schema-review`: findings on the schema you write** → ✅ **a verdict: ship, fix-first or rework**
 
 These [Agent Skills](https://agentskills.io) are for teams that serve an application from tables replicated out of an analytics gold layer; neither is tied to one database vendor. `grill-my-schema` asks one short round of hard questions about the plan, each with what breaks if the answer is weak; `serving-schema-review` returns findings by severity, the evidence it lacks and a verdict. Install them below, then type `/grill-my-schema` in your agent.
 
 ## What you get
 
 - 🔥 **Hard questions before the DDL exists.** Three to six a round, each with what breaks · [sample](assets/demo/grill-reply.md)
-- 📝 **Answers that stay answered.** By design, each is recorded as a decision, a gap with an owner, or a risk
+- 📝 **Answers that stay answered.** By design, each becomes a decision, an owned gap or a risk
 - 🧾 **A verdict you can act on.** Findings by severity, each with a failure and a fix · [sample](assets/demo/review.md)
-- 🔗 **Wrong numbers caught where they are computed.** Tables are read with the queries that use them
+- 🔗 **Wrong numbers caught at the query.** Tables are read with the queries that use them
 - ♻️ **The approvals a change undoes.** A column diff names the tables to sign off again · [measured](#what-was-measured)
 - 🧭 **No vendor assumed.** Lakebase, Fabric and Postgres with CDC are examples
 
@@ -85,7 +85,7 @@ The [skills CLI](https://skills.sh) detects the agents you have installed: Claud
 ```mermaid
 flowchart LR
     accTitle: A plan gets questions, the schema you write gets a verdict
-    accDescr: Your plan goes to grill-my-schema, which asks its questions and records your answers as decisions, gaps and risks. The schema you write goes to serving-schema-review, which returns findings and a verdict and, after a change, the sign-offs to redo.
+    accDescr: grill-my-schema turns your plan into questions and records your answers as decisions, gaps and risks, and serving-schema-review turns the schema you write into findings, a verdict and, after a change, the sign-offs to redo.
     plan(["Your plan"]) -- "1 grill" --> grill["grill-my-schema"]:::focus
     grill -- "your answers" --> log(["Decisions, gaps, risks"])
     schema(["Schema you write"]) -- "2 review" --> review["serving-schema-review"]
@@ -145,7 +145,7 @@ Working on this repo with an agent: it is agent-native. Canonical agent instruct
 
 ```
 skills/                  # distributed skills, one folder per skill (SKILL.md + evals/ + scripts/)
-assets/                  # icon, demo and overview with their sources, sample inputs and outputs
+assets/                  # icon, demo with its source, sample inputs and outputs
 docs/                    # skill-authoring guide, eval methodology, deployment guide
 scripts/                 # deterministic validator used by hooks and CI
 skills.sh.json           # skills.sh repo-page customization (groupings)

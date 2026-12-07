@@ -7,6 +7,10 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+### Changed
+- README: opens with a one-line flow and draws "How it works" as a Mermaid
+  diagram. The overview picture described under 0.3.0 is gone.
+
 ## [0.3.0] - 2026-12-07
 
 ### Changed
