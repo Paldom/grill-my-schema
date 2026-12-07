@@ -15,8 +15,8 @@ icon             — first content block, local asset
 # Title
 one-sentence value proposition: who it is for + what they get
 badges           — three at most: CI, license, skills.sh
-the whole        — one overview picture, or one line of text (input → project →
-                   outcome), then a pitch of three sentences at most
+the whole        — one line of text (input → project → outcome), then a pitch of
+                   three sentences at most
 ## What you get  — four to six outcomes as a list; each must read without its emoji
 ## Quick start   — the one install command, the smallest real usage, then the demo:
                    a GIF, cast, or a short real transcript, as proof of that command
@@ -26,10 +26,11 @@ the whole        — one overview picture, or one line of text (input → projec
 ## Contributing · Support · License
 ```
 
-An overview picture may lead under the badges, with the demo inside Quick start, right
-after the first command it proves: a reader places a part only after seeing the whole,
-and proof still comes before prose. Depth belongs in `docs/`, not inline. Ecosystem
-diagrams, repo trees and validation internals sit below usage, never above it.
+The whole may lead under the badges as one line of text (input → project → outcome),
+with the demo inside Quick start, right after the first command it proves: a reader
+places a part only after seeing the whole, and proof still comes before prose. Depth
+belongs in `docs/`, not inline. Ecosystem diagrams, repo trees and validation
+internals sit below usage, never above it.
 
 ## Rules
 

@@ -12,9 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/Paldom/grill-my-schema)](https://skills.sh/Paldom/grill-my-schema)
 
-<p align="center">
-  <img src="assets/overview.png" alt="A plan goes into grill-my-schema, a schema into serving-schema-review; decisions, findings and a verdict come out" width="100%"/>
-</p>
+> 📝 **Your plan** → 🔥 **`grill-my-schema`: one round of hard questions** → 🗄️ **the schema you write** → 🧾 **`serving-schema-review`: findings and a verdict**
 
 These [Agent Skills](https://agentskills.io) are for teams that serve an application from tables replicated out of an analytics gold layer; neither is tied to one database vendor. `grill-my-schema` asks one short round of hard questions about the plan, each with what breaks if the answer is weak; `serving-schema-review` returns findings by severity, the evidence it lacks and a verdict. Install them below, then type `/grill-my-schema` in your agent.
 
@@ -84,7 +82,19 @@ The [skills CLI](https://skills.sh) detects the agents you have installed: Claud
 
 ## How it works
 
-The two compose: grill the design until the big questions are answered, then review the concrete schema before go-live. You write the schema in between. [docs/setup-prompt.md](docs/setup-prompt.md) has a paste-ready session prompt that runs the full loop with a gate after each phase.
+```mermaid
+flowchart LR
+    accTitle: A plan gets questions, the schema you write gets a verdict
+    accDescr: Your plan goes to grill-my-schema, which asks its questions and records your answers as decisions, gaps and risks. The schema you write goes to serving-schema-review, which returns findings and a verdict and, after a change, the sign-offs to redo.
+    plan(["Your plan"]) -- "1 grill" --> grill["grill-my-schema"]:::focus
+    grill -- "your answers" --> log(["Decisions, gaps, risks"])
+    schema(["Schema you write"]) -- "2 review" --> review["serving-schema-review"]
+    review --> verdict(["Findings, verdict"])
+    review -. "3 after a change" .-> signoff(["Sign-offs to redo"])
+    classDef focus fill:#FFE27A,stroke:#232F3E,color:#232F3E
+```
+
+The numbers on the arrows are the steps below. The two compose: grill the design until the big questions are answered, then review the concrete schema before go-live. You write the schema in between. [docs/setup-prompt.md](docs/setup-prompt.md) has a paste-ready session prompt that runs the full loop with a gate after each phase.
 
 What you do, in order:
 

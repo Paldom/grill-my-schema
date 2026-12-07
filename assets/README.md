@@ -9,14 +9,13 @@ so the two READMEs read as one set.
 Change the source, then re-render; never edit a GIF or PNG by hand.
 
 The page follows `readme-author` from
-[Paldom/github-skills](https://github.com/Paldom/github-skills): the overview
-picture opens it, numbers are tables, and the demo sits after the first command
-and is the only thing that moves. The overview is the one compiled picture: it
-shows two inputs and what follows them, which a one-line flow cannot.
+[Paldom/github-skills](https://github.com/Paldom/github-skills): text first. A
+one-line flow opens it, "How it works" is a Mermaid diagram whose highlighted
+node uses the studio accent, numbers are tables, and the demo sits after the
+first command and is the only image that moves.
 
 | Asset | Source | Made with |
 | --- | --- | --- |
-| `overview.png` | `overview.spec.json` | `illustration-draw` ([Paldom/diagram-skills](https://github.com/Paldom/diagram-skills)) |
 | `demo.gif` (and `demo.cast`) | `demo.json` | `cast-storyboard`, then `cast-render` ([Paldom/terminaltor](https://github.com/Paldom/terminaltor)) |
 | `icon.svg` | itself | [Paldom/icon-designer-skills](https://github.com/Paldom/icon-designer-skills) |
 
@@ -37,20 +36,22 @@ are shortened from `demo/grill-reply.md`. Never write demo lines from scratch.
 ## Re-render
 
 `$TERMINALTOR` and `$DIAGRAMS` are the `skills/` folders of the two repos above,
-or wherever your agent installed them. Needs `agg`, Graphviz `dot` and
-`rsvg-convert`. Run from the repo root.
+or wherever your agent installed them. Needs `agg`. Run from the repo root.
 
 ```bash
 python3 "$TERMINALTOR/cast-storyboard/scripts/storyboard_cast.py" assets/demo.json assets/demo.cast --screens
 agg --theme EEEFF4,232F3E,232F3E,E8563F,2E7A3F,B7791F,2F5FA8,5B4AAE,2F5FA8,5B6472,5B6472,E8563F,2E7A3F,B7791F,2F5FA8,5B4AAE,2F5FA8,232F3E \
   --font-size 20 --fps-cap 24 --idle-time-limit 2 --last-frame-duration 3 assets/demo.cast assets/demo.gif
-
-python3 "$DIAGRAMS/illustration-draw/scripts/arch_svg.py" assets/overview.spec.json --out /tmp/overview.svg
-rsvg-convert -w 1566 /tmp/overview.svg -o assets/overview.png
 ```
 
 The long `--theme` value is the studio palette as a terminal theme (canvas, ink,
-one amber highlight), so the demo and the overview share their colours.
+one amber highlight), so the demo and the diagram's highlight share their colours.
+
+Lint the Mermaid block after changing it:
+
+```bash
+python3 "$DIAGRAMS/diagram-review/scripts/mermaid_lint.py" README.md
+```
 
 ## Other formats from the same sources
 
@@ -64,5 +65,4 @@ python3 "$TERMINALTOR/cast-render/scripts/render_clip.py" assets/demo.cast /tmp/
 ```
 
 Add `--select marker:<a>..marker:<b>` to cut one beat; the storyboard's cue marks
-are `ask` and `questions`. For a social preview, render `/tmp/overview.svg` at the width you need
-and pad it to 1280 by 640.
+are `ask` and `questions`.
