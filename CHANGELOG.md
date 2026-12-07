@@ -7,6 +7,53 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
+### Changed
+- `grill-my-schema`: a reply is now one round of three to six questions - one
+  sentence and one question mark each, each followed by what breaks if the answer
+  is weak - and then it stops. On a six-line plan the previous version returned 20
+  or more questions in about a thousand words. Answers are recorded as a decision, a
+  gap with an owner, or a risk; a "yes" with nothing behind it is unverified. The
+  question bank gains four axes (grain and the unit of action; time, calendars and
+  plans; unknowns and placeholders; numbers and their definitions) and questions
+  on who moves each state, retired adjustments, concurrent first inserts and
+  issued references.
+- `serving-schema-review`: bundles `scripts/ddl_tool.py` - `lint` for mechanical
+  defects in SQL files (inexact measures, placeholder defaults, key recipes with no
+  separator, broad grants, nulls turned into zero, a lock on a row that may not
+  exist) and `diff` for column-level differences between two versions, used to say
+  which sign-offs a change resets. The rubric gains a section on numbers and their
+  meaning (stored totals beside their parts, averages of ratios, ratios without
+  parts), the evidence a verdict needs and the sign-off rule; tables are now read
+  together with the views and queries that use them.
+- README rewritten as a landing page: an overview picture of what goes in and what
+  comes out, a hook and a pitch that say who the skills are for, a `What you get`
+  block, the mocked terminal demo after the first command (`assets/demo.json`,
+  nothing executed) and a Limitations section. `assets/demo/` now holds a sample:
+  the test plan and schema with the reply and the review that recorded runs
+  produced. The measurement note now says that `evidence.jsonl` holds each gate's
+  verdict and run count, not the per-case counts. Demo and picture share one theme;
+  `assets/README.md` has the commands that re-render them. No skill changed.
+
+### Fixed
+- `serving-layer-facts.md` (both skills), the rubric and the question bank said
+  that views and materialized views fall back to snapshot-only syncs on Databricks
+  Lakebase. The vendor page, read on 2026-12-05, lists them as supported sources
+  and says only that the Triggered and Continuous modes need a change data feed.
+  The text now says that, and adds the documented type mapping and the limit on
+  row-level security.
+
+### Added
+- Three quality cases with deterministic checks - the first gradable cases in this
+  repo - and `evals/evidence.jsonl` for both skills. Each edit above went through
+  `live_evals.py compare` (the committed version against the edited one, run with
+  the harness from Paldom/data-discovery-skills): `grill-my-schema` on Claude Opus
+  5.5, 0 of 5 before and 5 of 5 after on the one-round case; `serving-schema-review`
+  on Claude Haiku 5.5, 4 of 10 before and 9 of 10 after on finding all eleven
+  planted defects, and 10 of 10 on both versions on the sign-off diff. Routing and
+  lift against no skill are not measured in this repo yet.
+
 ## [0.2.0] - 2026-08-31
 
 ### Added

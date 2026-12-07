@@ -1,0 +1,68 @@
+# README visuals
+
+Every visual in the root README is rendered from a source file in this folder, in
+one theme: `studio`, the default look of
+[Paldom/diagram-skills](https://github.com/Paldom/diagram-skills). It is the same
+theme and the same pipeline as
+[Paldom/data-discovery-skills](https://github.com/Paldom/data-discovery-skills),
+so the two READMEs read as one set.
+Change the source, then re-render; never edit a GIF or PNG by hand.
+
+The page follows `readme-author` from
+[Paldom/github-skills](https://github.com/Paldom/github-skills): the overview
+picture opens it, numbers are tables, and the demo sits after the first command
+and is the only thing that moves. The overview is the one compiled picture: it
+shows two inputs and what follows them, which a one-line flow cannot.
+
+| Asset | Source | Made with |
+| --- | --- | --- |
+| `overview.png` | `overview.spec.json` | `illustration-draw` ([Paldom/diagram-skills](https://github.com/Paldom/diagram-skills)) |
+| `demo.gif` (and `demo.cast`) | `demo.json` | `cast-storyboard`, then `cast-render` ([Paldom/terminaltor](https://github.com/Paldom/terminaltor)) |
+| `icon.svg` | itself | [Paldom/icon-designer-skills](https://github.com/Paldom/icon-designer-skills) |
+
+`demo/` is a sample of what each skill returns, with its inputs:
+
+| File | What it is |
+| --- | --- |
+| `demo/plan.md` | the six-line plan from `grill-my-schema`'s test case |
+| `demo/grill-reply.md` | the reply a recorded run of `grill-my-schema` gave to that plan (Opus 5.5), unedited |
+| `demo/db/schema.sql`, `demo/api/routes.sql` | the schema with eleven planted defects and the queries that use it, from `serving-schema-review`'s test case |
+| `demo/review.md` | the review a recorded run of `serving-schema-review` wrote for those two files (Haiku 5.5), unedited |
+
+The inputs are copies of the `files` in each skill's `evals/evals.json`; when a
+test case changes, copy them again and replace the outputs from a new run. The
+demo is a mocked session: nothing runs when it is rendered, and its two questions
+are shortened from `demo/grill-reply.md`. Never write demo lines from scratch.
+
+## Re-render
+
+`$TERMINALTOR` and `$DIAGRAMS` are the `skills/` folders of the two repos above,
+or wherever your agent installed them. Needs `agg`, Graphviz `dot` and
+`rsvg-convert`. Run from the repo root.
+
+```bash
+python3 "$TERMINALTOR/cast-storyboard/scripts/storyboard_cast.py" assets/demo.json assets/demo.cast --screens
+agg --theme EEEFF4,232F3E,232F3E,E8563F,2E7A3F,B7791F,2F5FA8,5B4AAE,2F5FA8,5B6472,5B6472,E8563F,2E7A3F,B7791F,2F5FA8,5B4AAE,2F5FA8,232F3E \
+  --font-size 20 --fps-cap 24 --idle-time-limit 2 --last-frame-duration 3 assets/demo.cast assets/demo.gif
+
+python3 "$DIAGRAMS/illustration-draw/scripts/arch_svg.py" assets/overview.spec.json --out /tmp/overview.svg
+rsvg-convert -w 1566 /tmp/overview.svg -o assets/overview.png
+```
+
+The long `--theme` value is the studio palette as a terminal theme (canvas, ink,
+one amber highlight), so the demo and the overview share their colours.
+
+## Other formats from the same sources
+
+Nothing here is rendered into the repo; these are the commands for when a video
+or a social card is wanted, so that it matches the README.
+
+```bash
+# the demo as an exact-size video segment on the same canvas colour, for an editor or Remotion
+python3 "$TERMINALTOR/cast-render/scripts/render_clip.py" assets/demo.cast /tmp/demo.mp4 --size 1920x1080 --fps 30 \
+  --theme EEEFF4,232F3E,232F3E,E8563F,2E7A3F,B7791F,2F5FA8,5B4AAE,2F5FA8,5B6472,5B6472,E8563F,2E7A3F,B7791F,2F5FA8,5B4AAE,2F5FA8,232F3E
+```
+
+Add `--select marker:<a>..marker:<b>` to cut one beat; the storyboard's cue marks
+are `ask` and `questions`. For a social preview, render `/tmp/overview.svg` at the width you need
+and pad it to 1280 by 640.

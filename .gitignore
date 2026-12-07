@@ -236,3 +236,6 @@ Thumbs.db
 
 # Claude Code per-machine settings
 .claude/settings.local.json
+
+# Raw agent transcripts from live evals (the committed record is evals/evidence.jsonl)
+.live-evals/

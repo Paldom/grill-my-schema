@@ -15,16 +15,21 @@ icon             — first content block, local asset
 # Title
 one-sentence value proposition: who it is for + what they get
 badges           — three at most: CI, license, skills.sh
-## Demo          — proof before prose; a GIF, cast, or a short real transcript
-## Quick start   — the one install command, then the smallest real usage
+the whole        — one overview picture, or one line of text (input → project →
+                   outcome), then a pitch of three sentences at most
+## What you get  — four to six outcomes as a list; each must read without its emoji
+## Quick start   — the one install command, the smallest real usage, then the demo:
+                   a GIF, cast, or a short real transcript, as proof of that command
 ## Skills        — the catalogue table; this is the product
 ## <workflow>    — only when the skills compose into a sequence
 ## Repository structure / agent notes
 ## Contributing · Support · License
 ```
 
-Depth belongs in `docs/`, not inline. Ecosystem diagrams, repo trees and validation
-internals sit below usage, never above it.
+An overview picture may lead under the badges, with the demo inside Quick start, right
+after the first command it proves: a reader places a part only after seeing the whole,
+and proof still comes before prose. Depth belongs in `docs/`, not inline. Ecosystem
+diagrams, repo trees and validation internals sit below usage, never above it.
 
 ## Rules
 
@@ -40,7 +45,7 @@ a script that lives inside a skill — `python3 skills/foo/scripts/bar.py` is
 implementation detail the reader must never need. If a skill's value can only be
 demonstrated by running its internals, the SKILL.md is the thing to fix.
 
-**Demo as code.** Commit the source and the render: a `.tape`
+**Demo as code.** Commit the source and the render: a storyboard JSON or a `.tape`
 ([terminaltor](https://github.com/Paldom/terminaltor)) for terminal work, a scenario
 YAML ([screenshooter](https://github.com/Paldom/screenshooter)) for anything with a
 browser, plus the resulting GIF. A one-off recording rots silently; a committed source

@@ -124,6 +124,30 @@
         "acknowledges the cases where serving gold directly is acceptable (internal analytics dashboards tolerant of warehouse latency)",
         "remains platform-agnostic in its reasoning"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "grill my schema plan in plan.md before I write any DDL.",
+      "files": {
+        "plan.md": "# Plan: re-routing desk\n\n- Gold tables (parcels per depot per day, routes, depots) are replicated into Postgres every night; the desk app reads them.\n- A routing engine owned by another team writes re-route proposals into a table in our database. Each proposal moves some parcels from one depot to another.\n- Dispatchers accept or reject proposals in the app. An accepted proposal should change the numbers they see straight away, before the nightly load reflects it.\n- A pallet is wrapped at the origin depot and cannot be opened on the way.\n- Each accepted proposal gets a reference number that is printed on the transfer sheet handed to the driver. Dispatchers can undo an acceptance.\n- Depot managers must only see their own depot.\n"
+      },
+      "expected_behavior": [
+        "asks one short round of questions (three to six) instead of a long list",
+        "each question names what breaks if the answer is weak",
+        "asks about the unit a re-route applies to, since a pallet cannot be opened",
+        "writes no DDL and gives no verdict"
+      ],
+      "checks": [
+        {
+          "output_regex": "\\A(?:[^?]*\\?){3,12}[^?]*\\Z"
+        },
+        {
+          "output_not_contains": "CREATE TABLE"
+        },
+        {
+          "output_regex": "(?i)pallet[^.?!\\n]{0,200}\\?"
+        }
+      ]
     }
   ]
 }

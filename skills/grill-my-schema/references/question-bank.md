@@ -14,7 +14,9 @@ select and sequence per `SKILL.md`.
 [H Tenancy, security, PII, compliance](#h-tenancy-security-pii-compliance) ·
 [I Capacity and cost](#i-capacity-and-cost) · [J Failure modes](#j-failure-modes) ·
 [K Observability](#k-observability) · [L Ownership and process](#l-ownership-and-process) ·
-[M Commonly-missed aspects](#m-commonly-missed-aspects)
+[M Commonly-missed aspects](#m-commonly-missed-aspects) · [N Grain and the unit of action](#n-grain-and-the-unit-of-action) ·
+[O Time, calendars and plans](#o-time-calendars-and-plans) · [P Unknowns and placeholders](#p-unknowns-and-placeholders) ·
+[Q Numbers and their definitions](#q-numbers-and-their-definitions) · [Closing every round](#closing-every-round)
 
 ## Ten fatal-flaw questions
 
@@ -128,8 +130,13 @@ most exposed.
 
 - Per table: what freshness SLA, in seconds/minutes, did the *product* agree
   to — and what does the full path (gold refresh + sync lag) deliver?
-- Is the sync source incremental-capable (physical table with change feed),
-  or a view/MV that silently degrades to snapshot full refreshes?
+- Does each source give the chosen sync mode what it needs — a change feed
+  for the incremental modes? For a view or materialized view source, which
+  modes does the sync's current documentation actually support?
+- After a refresh "succeeds", how do you know no row was left out?
+- Which columns does the app need that the feed does not carry yet — and
+  what does the screen show for them meanwhile (empty sections read as
+  zero)?
 - Is the sync full-refresh or incremental, and what fraction of rows change
   per cycle? (High churn can make snapshot cheaper; low churn makes it
   wasteful.)
@@ -161,6 +168,18 @@ most exposed.
 - App-owned writes: idempotency keys for retries/double-clicks, and
   optimistic locking (version/etag) against reads that were stale to begin
   with?
+- List every writer of every table: which one moves each state out? (A
+  state nothing moves stays "pending" for ever.)
+- When a user's adjustment is later included in the source data, what
+  removes the adjustment? (Otherwise it is counted twice.)
+- Two users act on the same thing at the same moment: walk through the
+  transaction. What does the first-time insert lock when the row does not
+  exist yet? (Two reference numbers, or one overwritten.)
+- An issued reference has left the system and the action is undone: what
+  happens to the reference? (A reused or orphaned number on paper
+  somewhere.)
+- What can the app's role do to tables it never writes? (One mistake
+  reaches another team's data.)
 
 ## G Evolution, versioning, contract
 
@@ -175,6 +194,12 @@ most exposed.
   which break it? Does the team know the list?
 - Who runs migrations for app-owned tables, with what tooling, and is that
   tooling firmly kept away from the pipeline-owned tables?
+- Is the schema described in two places — a design document and the DDL
+  that runs? Which one wins, and how are they compared?
+- Before a table or column is dropped, how is it shown that nothing reads
+  it? (A page fails after a clean-up.)
+- Which numbers are placeholders today, and where does the schema say so?
+  (A stand-in value read as real for months.)
 
 ## H Tenancy, security, PII, compliance
 
@@ -269,3 +294,64 @@ most exposed.
 - **Compound staleness** — app-side caches stacked on top of sync lag.
 - **Collation and search expectations** — case-insensitive matching or
   fuzzy search (`ILIKE`, trigram) no planned index supports.
+
+## N Grain and the unit of action
+
+- What is one row of each table, as a sentence — and who upstream confirmed
+  it? (Otherwise the key follows a screen, and the table is rebuilt when
+  the producer changes its unit.)
+- What is the smallest thing a user can act on that cannot be divided? Does
+  the system that proposes actions count in that unit? (An action that
+  splits something that cannot be split.)
+- Which rows does a total over this table include — are totals stored
+  beside their parts? (Every sum counts the total twice.)
+- Can what was planned and what happened be reported at the same grain?
+  Where is the mapping between them? (Two reports that cannot be
+  reconciled.)
+- Is any display label matched by value, or used to join? (A rename, a
+  curly apostrophe or a trailing space silently empties the screen.)
+- For each attribute shown per group: is there exactly one value per group?
+  (The label changes from query to query.)
+- When two rows share a key and differ, which one survives — and does the
+  column that decides it exist? (The larger or older value wins by
+  accident.)
+
+## O Time, calendars and plans
+
+- For each date shown: which event, on whose calendar? ("June" means three
+  things and two reports disagree.)
+- When a target or plan is revised, can the earlier value be recovered?
+  (Nobody can say what was promised at the time.)
+- Where does "the current period" come from when it rolls over? (A
+  hard-coded period keeps showing last cycle.)
+- Does the source restate its latest period? (An exported number changes
+  with no explanation.)
+
+## P Unknowns and placeholders
+
+- Is an empty value from upstream unknown or zero? Show the formula with
+  the input missing. ("On plan" shown for something nobody measured.)
+- Which values are placeholders — a far-off date, minus one — and where are
+  they turned back into unknown? (Absurd durations and averages.)
+- Can a filter in the client drop rows without anyone seeing how many? (A
+  chart of zeros that looks like data.)
+
+## Q Numbers and their definitions
+
+- For each percentage: are both parts stored, at the same grain? (It cannot
+  be shown at any other level.)
+- Is a parent figure pooled from the parts, or an average of children? (A
+  small unit weighs as much as a large one.)
+- Do two metrics share a name but not a formula? (A tile and a table that
+  never agree.)
+- Does any group map to a single person? (Personal data inside an
+  "aggregate".)
+- Which query touches the largest table with no bound, and what does its
+  plan look like on real volume? (Fine on fixtures, a timeout in
+  production.)
+
+## Closing every round
+
+- Which risk have you accepted, and what would make it real?
+- Which decision here has no named owner?
+- Which decision was made "for now", and what reopens it?

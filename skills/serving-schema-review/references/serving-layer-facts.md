@@ -7,6 +7,7 @@ rows are **worked examples**, not requirements — the discipline is platform-in
 [Read models and CQRS](#read-models-and-cqrs) · [Denormalization evidence](#denormalization-evidence) ·
 [Pagination](#pagination) · [Sync and replication constraints](#sync-and-replication-constraints) ·
 [Schema evolution](#schema-evolution) · [PII and erasure](#pii-and-erasure) ·
+[Numbers, locks, grants and types](#numbers-locks-grants-and-types) ·
 [Platform worked examples](#platform-worked-examples) · [Volatile facts policy](#volatile-facts-policy)
 
 ## Why a serving layer exists
@@ -78,7 +79,7 @@ explicitly supports them — and every sync product punishes key defects,
 schema changes, and source types in its own specific way. The behaviors
 below are **verified for one product** (Databricks Lakebase synced tables,
 [docs](https://docs.databricks.com/aws/en/oltp/projects/sync-tables),
-accessed 2026-07-27) and are cited as a worked example of what to establish
+accessed 2026-12-05) and are cited as a worked example of what to establish
 from *your* sync's current documentation — connectors differ on every one of
 these points (some reject bad rows, halt, or synthesize keys instead):
 
@@ -93,16 +94,24 @@ these points (some reject bad rows, halt, or synthesize keys instead):
   configures last-writer-wins dedup (with a performance penalty). Whatever
   your product does, key hygiene is an upstream obligation — find out
   whether yours drops, halts, or dedups, and design for that answer.
-- **Freshness mode is constrained by the source** (Lakebase): incremental
-  sync requires change-data-feed on a physical table; views, materialized
-  views, and other formats fall back to snapshot-only full refreshes.
-  Promising near-real-time freshness over a view-backed sync is a classic
-  silent failure of the category.
+- **Sync mode is constrained by the source** (Lakebase): Snapshot copies
+  all data on each sync, so the source only has to be selectable; the
+  Triggered and Continuous modes "apply row-level changes incrementally, so
+  the source must provide a change data feed." Views and materialized views
+  are listed as supported sources, and the page does not say which modes
+  they can use — confirm it for your source before promising
+  near-real-time freshness over one.
 - **Only additive schema changes propagate** in Lakebase's incremental
   modes; renames, drops, and type changes break the sync. Ask your product
   which change classes it tolerates in place.
-- **Complex types land as JSON** (JSONB in Postgres targets), which invites
-  hot filters on un-indexable expressions.
+- **Complex types land as JSON** (ARRAY, MAP, STRUCT and VARIANT become
+  JSONB), which invites hot filters on un-indexable expressions. `TIMESTAMP`
+  maps to `TIMESTAMP WITH TIME ZONE` and `TIMESTAMP_NTZ` to `TIMESTAMP
+  WITHOUT TIME ZONE` — the source type decides which one the app gets.
+- **The replica is not yours to configure** (Lakebase): a synced table is
+  owned by an internal role, so "owner-only commands, such as configuring
+  row-level security, can't be run directly on a synced table"; creating
+  indexes and dropping the table are the DDL it allows.
 
 Equivalent non-Databricks example: Microsoft Fabric's reverse-ETL reference
 architecture targets a SQL database with explicit landing / optional history /
@@ -143,6 +152,46 @@ review item, not an engineering-only decision.
 The cheaper control is minimization: if a PII column is not needed by a
 screen, never sync it — data that never lands in the serving copy never needs
 erasing there.
+
+## Numbers, locks, grants and types
+
+Engine and modeling facts behind the checks on wrong numbers, concurrent
+writes and privileges. The PostgreSQL rows are worked examples for a
+Postgres-compatible serving store.
+
+- **A ratio does not add up.** Ratios are non-additive: a parent value is
+  recomputed from the summed numerators and denominators, never averaged
+  from the children's ratios — keep the additive components beside the
+  ratio ([Kimball Group](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/)).
+- **A row lock covers the rows the query returns.** `SELECT ... FOR UPDATE`
+  on a row that does not exist yet locks nothing, so two sessions both pass
+  a check-then-insert
+  ([SELECT](https://www.postgresql.org/docs/current/sql-select.html));
+  `INSERT ... ON CONFLICT` on a unique constraint is the atomic guard
+  ([INSERT](https://www.postgresql.org/docs/current/sql-insert.html)).
+- **Grants reach further than they read.** `ALL TABLES IN SCHEMA` covers
+  every table and view there at the time of the grant, and default
+  privileges apply to objects created later
+  ([GRANT](https://www.postgresql.org/docs/current/sql-grant.html),
+  [ALTER DEFAULT PRIVILEGES](https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html)).
+- **Two NULLs are not equal in a unique constraint**; a primary key is
+  unique and not null
+  ([constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)).
+- **`=` on text is case-sensitive** under the standard collations, which
+  compare byte for byte
+  ([collation](https://www.postgresql.org/docs/current/collation.html)).
+- **Floating-point types are inexact**; `numeric` is the recommended type
+  for money and other exact quantities
+  ([numeric types](https://www.postgresql.org/docs/current/datatype-numeric.html)).
+- **`timestamp` ignores any zone given; `timestamptz` is stored in UTC**
+  ([date/time types](https://www.postgresql.org/docs/current/datatype-datetime.html)).
+- **A constraint can be added without validating existing rows** and
+  validated later
+  ([ALTER TABLE](https://www.postgresql.org/docs/current/sql-altertable.html)).
+- **Drivers retype values on the way out.** node-postgres returns 64-bit
+  integers and `numeric` as strings and parses dates into local-time
+  objects ([node-postgres types](https://node-postgres.com/features/types))
+  — check what your driver does before a count is sorted as text.
 
 ## Platform worked examples
 

@@ -12,7 +12,9 @@ cost, or operability; **Low** = hygiene.
 [4 Read/write separation](#4-readwrite-separation) · [5 Sync and freshness](#5-sync-and-freshness) ·
 [6 Evolution and contract](#6-evolution-and-contract) · [7 Tenancy, security, PII](#7-tenancy-security-pii) ·
 [8 Capacity and cost](#8-capacity-and-cost) · [9 Failure modes and observability](#9-failure-modes-and-observability) ·
-[10 Ownership](#10-ownership) · [Severity calibration examples](#severity-calibration-examples)
+[10 Ownership](#10-ownership) · [11 Numbers and their meaning](#11-numbers-and-their-meaning) ·
+[ERD smell checks](#erd-smell-checks) · [Evidence a verdict needs](#evidence-a-verdict-needs) ·
+[Sign-off after a change](#sign-off-after-a-change) · [Severity calibration examples](#severity-calibration-examples)
 
 ## How to apply
 
@@ -25,6 +27,11 @@ never fabricate a column or index you haven't seen. Release gate: open
 Critical and High findings block "ship"; an artifact cannot be called
 production-ready while workload, sync-config, or security evidence is
 absent.
+
+A view, a route or a query that reads a table is part of that table's review:
+read them together. Every `INSERT`/`UPDATE`/`DELETE` target, every `SUM` and
+`AVG`, every `COALESCE(x, 0)`, every join or filter on a name column is a
+place a check below applies.
 
 ## 1 Keys and grain
 
@@ -46,6 +53,17 @@ absent.
   soft-delete state (a unique on the bare business key is a cross-tenant
   collision waiting to happen).
 - No PK built on mutable business attributes (email, name).
+- **Derived keys:** a key made by concatenating or hashing parts states its
+  separator and its rule for NULL parts. With no separator two different
+  rows can produce one key; one NULL part nulls the whole key.
+- **No key input that changes while the row does not** — an ordinal, a
+  "latest" flag, a load date. Every refresh then rewrites every key, and the
+  sync sees a delete and an insert for rows that did not change.
+- No display label is used as a key or matched by value in a join or filter:
+  a rename, an apostrophe or a trailing space breaks the match without an
+  error.
+- Uniqueness is in evidence, not assumed: row count against distinct-key
+  count from the source, for every key.
 
 ## 2 Access-pattern fit
 
@@ -81,7 +99,18 @@ absent.
   rarely-filtered payloads; anything in a WHERE/ORDER BY/join is a typed
   column. (In Postgres, GIN indexes accelerate containment `@>`/`?`, not
   `->>` equality — that needs an expression index or a generated column.)
-- Money in exact numeric types; no FLOAT for currency.
+- Money, ratios and rates in exact numeric types; no FLOAT for a value that
+  is compared, summed or shown rounded.
+- No placeholder stands for unknown: a default like the year 1900 or 9999, or
+  `-1`, turns into hundred-year intervals and averages dragged toward zero.
+  Unknown is NULL with one documented meaning.
+- Each type can hold the largest stored value (a band label in an integer
+  column, a total wider than its precision are findings).
+- A column named only `date`, `month` or `period` says which event and whose
+  calendar somewhere the reader will see it.
+- What reaches the client is known: common drivers return 64-bit integers and
+  `numeric` as strings and parse dates into local-time objects, so a wide
+  count or a `SELECT *` can arrive as text and a date can shift by a day.
 - Text columns that encode enums have a CHECK constraint or lookup table,
   matched to the semantic layer's allowed values.
 - Nullability is deliberate: columns the UI always renders are NOT NULL, and
@@ -107,6 +136,13 @@ absent.
   next refresh.
 - App-owned writes carry optimistic-locking columns (`version`/`updated_at`
   etag) and idempotency keys where retries/double-clicks are possible.
+- A first-time insert is not guarded by `SELECT ... FOR UPDATE` on a row that
+  may not exist yet. The lock covers only the rows the query returns, so two
+  sessions both pass the check and both draw a number. The guard is a unique
+  constraint with `INSERT ... ON CONFLICT`.
+- Every state has a writer that moves it out; a `pending` no process ever
+  changes is a finding. An adjustment laid over replicated numbers is retired
+  when the source starts to include it — otherwise it is counted twice.
 - If app state must flow back to the lakehouse, there is an explicit writeback
   channel (CDC/export/outbox — transactional with the domain write), not
   writes into the replica.
@@ -116,9 +152,11 @@ absent.
 - Each table has a stated freshness SLA, and the sync mode/cadence can
   actually meet it. End-to-end freshness = upstream gold refresh + sync lag;
   a seconds-level sync under an hourly gold job still serves hour-old data.
-- Incremental freshness claims are backed by an incremental-capable source
-  (physical table with change feed) — view/MV-backed syncs silently degrade
-  to snapshot full refreshes on many platforms.
+- Incremental freshness claims are backed by a source the sync can read
+  incrementally (typically one that provides a change feed). Establish from
+  the sync product's current documentation which modes each source object
+  type supports — a view or materialized view is the usual surprise — and
+  whether the source restates recent periods between reads.
 - Freshness is observable: a `data_as_of`/`_synced_at` column (or equivalent
   metadata) exists and the UI can surface staleness. Freshness is monitored
   as its own signal (`now() - max(data_as_of)`), not inferred from pipeline
@@ -148,6 +186,18 @@ absent.
 - App-owned tables are under migration tooling (Flyway/Liquibase or
   equivalent); replicated tables are NOT owned by that tooling (the sync
   pipeline owns their DDL).
+- The upgrade path for app-owned tables is never "drop and re-create": a
+  squashed migration with that instruction loses application-owned data.
+- The live database holds nothing the migrations do not create. Compare a
+  dump of it against a fresh build, column by column, with
+  `scripts/ddl_tool.py diff` — the same command checks a design document
+  against the DDL that runs.
+- A fixed value list (`CHECK (col IN (...))`) on a column whose vocabulary
+  another team owns breaks writes on the first new upstream value; pin only
+  values this schema owns.
+- A foreign key dropped so tables can load in any order has a scheduled
+  orphan count behind it; a constraint added without validating existing rows
+  is validated later, by a named step.
 
 ## 7 Tenancy, security, PII
 
@@ -167,7 +217,10 @@ absent.
   copy substitute). Absence of legal/privacy sign-off on this path is itself
   a finding.
 - The app's DB principal has least privilege: SELECT on replicated schema,
-  scoped DML on app-owned schema, nothing else.
+  scoped DML on app-owned schema, nothing else. `GRANT ALL`, a grant on every
+  table of a schema the app only reads, and default privileges set on another
+  team's schema are findings: one bug or one leaked credential then reaches
+  tables the app never needed.
 
 ## 8 Capacity and cost
 
@@ -207,6 +260,35 @@ absent.
   (gold refactor → serving migration → app release).
 - The contract states its compatibility guarantee period.
 
+## 11 Numbers and their meaning
+
+A schema can be structurally clean and still show a wrong number. These are
+Critical when a user would see the result.
+
+- **Stored totals beside their parts.** A grouping column that holds a value
+  like `ALL` or `TOTAL` means some rows are rollups; a `SUM` that does not
+  exclude them counts the total twice.
+- **A parent value is not an average of child ratios.** `AVG` over a
+  percentage column differs from the ratio of the whole whenever the children
+  differ in size. A parent figure is pooled from numerators and denominators.
+- **A stored ratio carries its numerator and denominator** at the same grain;
+  without them it cannot be recomputed at any other level.
+- **Unknown is not turned into zero.** `COALESCE(x, 0)` or a division guard
+  that returns 0 makes a missing target read as "on plan" and a missing rate
+  as 0%.
+- **The unit is what the name says**: check minimum, maximum and one stored
+  example — a rate shown as a count, a fraction shown as a percentage.
+- A business cap or floor the source already applies is not re-applied
+  downstream (the clamped value then differs from the governed one).
+- A dedup rule picks the survivor on purpose, and the column it sorts by
+  exists.
+- An attribute shown per group has one value per group; an arbitrary-value
+  aggregate (`ANY_VALUE`, or `MIN`/`MAX` over text) with no such proof lets
+  the label change between queries.
+- Enum-like text compared with `=` has something pinning its spelling —
+  standard collations compare byte for byte, so a casing change upstream
+  returns no rows and the screen is blank.
+
 ## ERD smell checks
 
 Structural smells worth a finding even without full context:
@@ -223,6 +305,27 @@ Structural smells worth a finding even without full context:
   needs no constraints", "only the app talks to this DB so PII is fine",
   "we'll figure out writeback after launch".
 
+## Evidence a verdict needs
+
+Without these the matching checks are evidence gaps, never passes:
+
+- row count and distinct-key count for every table's key, from the source;
+- the object type of every replicated source, and how it is refreshed;
+- stored values of every enum-like column, against what the app sends;
+- one parent-against-children reconciliation wherever totals are stored;
+- for every ratio, where its numerator and denominator live;
+- who writes each table, and the grants of every role;
+- for every state, who moves it.
+
+## Sign-off after a change
+
+A sign-off says a named person checked one version of one table. A change to
+that table's columns, their types, their nullability or its key resets it; so
+does a change to the values a column may hold. Comments, column order and
+another spelling of the same type do not. Compare versions with
+`scripts/ddl_tool.py diff`, never by eye. A finding is closed by the change
+and its evidence, not by a sign-off.
+
 ## Severity calibration examples
 
 | Finding | Severity | Why |
@@ -231,6 +334,14 @@ Structural smells worth a finding even without full context:
 | No PK on a replicated table | Critical | Sync fails or silently drops rows |
 | App persists keys that a source rebuild regenerates | Critical | Bookmarks, URLs, and app-owned FKs orphaned wholesale |
 | Cross-tenant rows reachable (no tenant scoping on any layer) | Critical | Data leak |
+| `SUM` over a table that stores total rows beside their parts | Critical | Every total counted twice |
+| Parent figure computed as `AVG` of child percentages | Critical | Wrong number whenever children differ in size |
+| Missing value turned into zero in a displayed formula | Critical | Unknown reads as "on plan" or 0% |
+| First-time insert guarded by locking a row that may not exist | Critical | Two sessions pass the check; an issued number is duplicated or overwritten |
+| Key recipe with no separator, or with an input that changes every refresh | High | Colliding keys; every row rewritten on each sync |
+| App role granted everything on a schema it only reads | High | One bug or leaked credential reaches another team's tables |
+| Placeholder date or `-1` standing for unknown | High | Absurd intervals and averages |
+| Display label used as a join or lookup key | High | A rename silently empties the screen |
 | Column rename planned in sync source without expand/contract | High | Breaks sync/app on deploy |
 | OFFSET pagination on unbounded list | High | Linear degradation, page drift |
 | Hot filter in JSON column, no expression index | High | Full scans on the hot path |

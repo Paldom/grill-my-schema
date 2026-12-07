@@ -1,0 +1,10 @@
+{
+  "title": "grill-my-schema on a six-line plan",
+  "cols": 72,
+  "rows": 22,
+  "steps": [
+    {"claude": "~/reroute-desk"},
+    {"prompt": "/grill-my-schema plan.md", "mark": "ask"},
+    {"say": ["Six questions, starting with the rules your plan states outright.", "", "1. **Pallets and parcels:** Does the routing engine propose moves in whole pallets, or in parcels that may split a pallet?", "If it proposes parcels, a dispatcher can accept a move that's physically impossible.", "", "4. **Two dispatchers at once:** What in the database (not the app code) guarantees only one acceptance and one reference number?", "If only the app checks, a double-click or a race produces two transfer sheets for one pallet."], "mark": "questions"}
+  ]
+}
