@@ -10,8 +10,9 @@ Change the source, then re-render; never edit the GIF by hand.
 
 The page follows `readme-author` from
 [Paldom/github-skills](https://github.com/Paldom/github-skills): text first. A
-one-line flow opens it, "How it works" is a Mermaid diagram whose highlighted
-node uses the studio accent, numbers are tables, and the demo sits after the
+one-line flow opens it, "How it works" is a Mermaid diagram (the form
+diagram-skills routes a README to: written to `mermaid-draw`'s rules, with the
+studio accent on its highlighted node), numbers are tables, and the demo sits after the
 first command and is the only image that moves. The one compiled illustration is
 the social card, which a README cannot carry as text.
 
@@ -68,6 +69,11 @@ colours out of a README so the diagram follows GitHub's light or dark theme.
 marketing asset the repo carries, and it comes from the same pipeline as the rest.
 GitHub has no API for it: after rendering, upload the file by hand under Settings,
 General, Social preview.
+
+The repo has no other marketing automation: no launch video, landing page or render
+workflow existed before these files, and none was added. If one arrives, feed it from
+these sources (the storyboard for clips, the spec for cards) and keep this theme, so
+there is one set of visuals and not two.
 
 ## Other formats from the same sources
 
