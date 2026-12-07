@@ -145,7 +145,7 @@ Working on this repo with an agent: it is agent-native. Canonical agent instruct
 
 ```
 skills/                  # distributed skills, one folder per skill (SKILL.md + evals/ + scripts/)
-assets/                  # icon, demo with its source, sample inputs and outputs
+assets/                  # icon, demo and social card with their sources, a recorded sample
 docs/                    # skill-authoring guide, eval methodology, deployment guide
 scripts/                 # deterministic validator used by hooks and CI
 skills.sh.json           # skills.sh repo-page customization (groupings)

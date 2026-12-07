@@ -12,11 +12,13 @@ The page follows `readme-author` from
 [Paldom/github-skills](https://github.com/Paldom/github-skills): text first. A
 one-line flow opens it, "How it works" is a Mermaid diagram whose highlighted
 node uses the studio accent, numbers are tables, and the demo sits after the
-first command and is the only image that moves.
+first command and is the only image that moves. The one compiled illustration is
+the social card, which a README cannot carry as text.
 
 | Asset | Source | Made with |
 | --- | --- | --- |
 | `demo.gif` (and `demo.cast`) | `demo.json` | `cast-storyboard`, then `cast-render` ([Paldom/terminaltor](https://github.com/Paldom/terminaltor)) |
+| `social-preview.png` | `social-preview.spec.json` | `illustration-draw` ([Paldom/diagram-skills](https://github.com/Paldom/diagram-skills)) |
 | `icon.svg` | itself | [Paldom/icon-designer-skills](https://github.com/Paldom/icon-designer-skills) |
 
 `demo/` is a sample of what each skill returns, with its inputs:
@@ -36,12 +38,15 @@ are shortened from `demo/grill-reply.md`. Never write demo lines from scratch.
 ## Re-render
 
 `$TERMINALTOR` and `$DIAGRAMS` are the `skills/` folders of the two repos above,
-or wherever your agent installed them. Needs `agg`. Run from the repo root.
+or wherever your agent installed them. Needs `agg` and `rsvg-convert`. Run from the repo root.
 
 ```bash
 python3 "$TERMINALTOR/cast-storyboard/scripts/storyboard_cast.py" assets/demo.json assets/demo.cast --screens
 agg --theme EEEFF4,232F3E,232F3E,E8563F,2E7A3F,B7791F,2F5FA8,5B4AAE,2F5FA8,5B6472,5B6472,E8563F,2E7A3F,B7791F,2F5FA8,5B4AAE,2F5FA8,232F3E \
   --font-size 20 --fps-cap 24 --idle-time-limit 2 --last-frame-duration 3 assets/demo.cast assets/demo.gif
+
+python3 "$DIAGRAMS/illustration-draw/scripts/build_svg.py" assets/social-preview.spec.json --out /tmp/social-preview.svg
+rsvg-convert -w 1280 /tmp/social-preview.svg -o assets/social-preview.png
 ```
 
 The long `--theme` value is the studio palette as a terminal theme (canvas, ink,
@@ -55,6 +60,14 @@ python3 "$DIAGRAMS/diagram-review/scripts/mermaid_lint.py" README.md
 
 Its one warning, a missing `config:` block, is expected: `readme-author` keeps pinned
 colours out of a README so the diagram follows GitHub's light or dark theme.
+
+## The social card
+
+`social-preview.png` is the repository's link preview: a three-card `flow` at 1280 by
+640 pixels, the size GitHub asks for, in the same theme as the demo. It is the one
+marketing asset the repo carries, and it comes from the same pipeline as the rest.
+GitHub has no API for it: after rendering, upload the file by hand under Settings,
+General, Social preview.
 
 ## Other formats from the same sources
 

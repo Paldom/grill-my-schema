@@ -7,9 +7,13 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+### Added
+- `assets/social-preview.png`, the repository's link preview, compiled from a spec in the
+  same theme as the README's demo. Uploading it is a manual step in the repository settings.
+
 ### Changed
 - README: opens with a one-line flow and draws "How it works" as a Mermaid
-  diagram. The overview picture described under 0.3.0 is gone.
+  diagram. The overview picture that 0.3.0 shipped is gone.
 
 ## [0.3.0] - 2026-12-07
 
@@ -32,12 +36,12 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
   parts), the evidence a verdict needs and the sign-off rule; tables are now read
   together with the views and queries that use them.
 - README rewritten as a landing page: an overview picture of what goes in and what
-  comes out, a hook and a pitch that say who the skills are for, a `What you get`
+  comes out (replaced after this release, see Unreleased), a hook and a pitch that say who the skills are for, a `What you get`
   block, the mocked terminal demo after the first command (`assets/demo.json`,
   nothing executed) and a Limitations section. `assets/demo/` now holds a sample:
   the test plan and schema with the reply and the review that recorded runs
   produced. The measurement note now says that `evidence.jsonl` holds each gate's
-  verdict and run count, not the per-case counts. Demo and picture share one theme;
+  verdict and run count, not the per-case counts. The demo and that picture share one theme;
   `assets/README.md` has the commands that re-render them. No skill changed.
 
 ### Fixed

@@ -1,0 +1,10 @@
+{
+  "archetype": "flow",
+  "canvas": {"w": 1280, "h": 640},
+  "title": "A plan gets hard questions, the schema you write gets a verdict",
+  "items": [
+    {"label": "Your plan", "detail": "before any DDL exists", "icon": "document"},
+    {"label": "/grill-my-schema", "detail": "hard questions, one short round", "icon": "chat", "accent": true},
+    {"label": "/serving-schema-review", "detail": "a verdict on the schema you write", "icon": "shield"}
+  ]
+}
