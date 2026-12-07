@@ -50,8 +50,10 @@ python3 "$DIAGRAMS/illustration-draw/scripts/build_svg.py" assets/social-preview
 rsvg-convert -w 1280 /tmp/social-preview.svg -o assets/social-preview.png
 ```
 
-The long `--theme` value is the studio palette as a terminal theme (canvas, ink,
-one amber highlight), so the demo and the diagram's highlight share their colours.
+The long `--theme` value is the studio palette as a terminal theme: the theme's
+canvas (`EEEFF4`) and ink (`232F3E`), with its amber (`B7791F`) for the highlight.
+The diagram and the social card use the theme's yellow accent (`FFE27A`) as a fill
+behind ink; as text on the light canvas it would be unreadable, hence the amber.
 
 Lint the Mermaid block after changing it:
 
@@ -77,8 +79,8 @@ there is one set of visuals and not two.
 
 ## Other formats from the same sources
 
-Nothing here is rendered into the repo; these are the commands for when a video
-or a social card is wanted, so that it matches the README.
+Not rendered into the repo: the command for when a video is wanted, so that it
+matches the README.
 
 ```bash
 # the demo as an exact-size video segment on the same canvas colour, for an editor or Remotion
