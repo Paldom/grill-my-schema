@@ -7,6 +7,8 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-09
+
 ### Added
 - `assets/social-preview.png`, the repository's link preview, compiled from a spec in the
   same theme as the README's demo. Uploading it is a manual step in the repository settings.
